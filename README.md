@@ -36,6 +36,12 @@ Dependabot checks npm dependencies and GitHub Actions weekly. Regular npm versio
 
 Pull requests run install, compilation, unit tests, and VSIX packaging on Windows and Linux. The current tests do not launch VS Code or cover its GUI; extension-host integration tests would require a VS Code test harness and a display server on Linux. Review dependency updates and their CI results before merging; nothing merges automatically.
 
+## Publishing
+
+Publishing a non-prerelease GitHub Release runs the Windows and Linux CI checks and publishes the Linux-built VSIX to the VS Code Marketplace only if both succeed. The release tag must match the `package.json` version, optionally prefixed with `v` (for example, `v0.0.1`). A version mismatch or failed check prevents publishing; GitHub prereleases do not publish.
+
+The workflow requires the organization Actions secret `VSCE_PAT`, made available to this repository, with permission to publish as the Marketplace publisher `akiega`. Configure the secret outside the repository; do not commit its value. Azure DevOps global PATs are scheduled for retirement on January 27, 2027, so this workflow must migrate to [Trusted Publishing](https://code.visualstudio.com/api/working-with-extensions/publishing-extension#secure-automated-publishing-to-visual-studio-marketplace) before then.
+
 ## Release Notes
 
 ### 0.0.1
