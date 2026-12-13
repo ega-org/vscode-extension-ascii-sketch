@@ -1,12 +1,12 @@
 {
     "name": "vscode-extension-ascii-sketch",
-    "publisher": "AkiEga",
+    "publisher": "akiega",
     "displayName": "ASCII Art Editor",
     "description": "An extension to edit ASCII art with Monaco editor.",
     "version": "0.0.1",
     "repository": {
         "type": "git",
-        "url": "https://github.com/AkiEga/vscode-extension-ascii-sketch"
+        "url": "https://github.com/ega-org/vscode-extension-ascii-sketch"
     },
     "engines": {
         "vscode": "^1.90.0"

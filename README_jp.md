@@ -37,6 +37,12 @@ Dependabot は npm 依存関係と GitHub Actions を毎週確認します。通
 
 PR では Windows と Linux でインストール、コンパイル、単体テスト、VSIX パッケージ生成を実行します。現在のテストは VS Code を起動せず、GUI は対象外です。拡張機能ホストの統合テストには VS Code のテスト環境と Linux のディスプレイサーバーが必要です。依存関係の更新と CI 結果を確認してからマージしてください。自動マージは行いません。
 
+## 公開
+
+GitHub で通常のリリースを公開すると Windows と Linux の CI が実行され、両方が成功した場合に限り、Linux で作成した VSIX が VS Code Marketplace に公開されます。リリースタグは `package.json` のバージョンと一致させてください。先頭に `v` を付けることもできます（例: `v0.0.1`）。バージョン不一致やチェック失敗時は公開されません。GitHub のプレリリースも公開されません。
+
+このリポジトリから利用できる Organization Actions シークレット `VSCE_PAT` に、Marketplace パブリッシャー `akiega` として公開できるトークンを設定してください。値をリポジトリにコミットしないでください。Azure DevOps のグローバル PAT は 2027 年 1 月 27 日に廃止予定のため、それまでに [Trusted Publishing](https://code.visualstudio.com/api/working-with-extensions/publishing-extension#secure-automated-publishing-to-visual-studio-marketplace) への移行が必要です。
+
 ## リリースノート
 
 ### 0.0.1
