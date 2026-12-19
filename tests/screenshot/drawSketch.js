@@ -56,6 +56,7 @@ async function run() {
     await writeText(editor, 12, 8, 'Select a rectangle with Shift+Alt+drag,');
     await writeText(editor, 13, 8, 'then run "ASCII Art: Generate Box".');
     editor.selection = new vscode.Selection(18, 4, 18, 4);
+    await vscode.commands.executeCommand('notifications.clearAll').then(undefined, () => undefined);
 
     fs.writeFileSync(process.env.ASCII_SCREENSHOT_READY_FILE, 'ready');
     const deadline = Date.now() + TIMEOUT_MS;
