@@ -28,20 +28,30 @@ VS Code 標準エディタの強力な機能を活かしつつ、`.ascii` ファ
 
 ## 既知の制限事項・仕様
 
-* **上書きモードの制限**: 線画を描く際は標準機能の上書きモード（`Insert` キーでトグル）の利用を推奨していますが、VS CodeのAPIの制限により、**ファイルを開いた瞬間に強制的に上書きモードにする機能は提供していません**。描画を始める際は手動で `Insert` キーを押し、カーソルがブロック型（`█`）になったことを確認してください。
+* **上書きモードの制限**: 上書きモードは VS Code 1.96 以降で利用できます。必要に応じて `Insert` キーで切り替えてください。上書きモードではカーソルがブロック型（`█`）になります。対応する旧バージョンでは、上書きモードなしでアスキーアート編集コマンドを利用できます。
 * **IME（日本語入力）との兼ね合い**: 日本語入力などの変換処理を壊さないよう、文字入力イベント（`type` コマンド）のリアルタイムフックは行わず、全ての入力処理を VS Code 側に委ねています。そのため、「全角文字を打った瞬間に枠線が自動で押し出される」ようなリアルタイム修整機能は搭載していません。入力後に `Align Box` コマンドを実行してレイアウトを整えてください。
 
 ## 依存関係の保守
 
 Dependabot は npm 依存関係と GitHub Actions を毎週確認します。通常の npm バージョン更新ではメジャー更新を除外しますが、セキュリティ更新ではメジャー更新が必要になる場合もあり、個別の確認が必要です。脆弱性アラートと修正 PR を受け取るには、リポジトリのセキュリティ設定で依存関係グラフ、Dependabot アラート、Dependabot セキュリティ更新を有効にしてください。設定ファイルだけでは有効になりません。
 
-PR では Windows と Linux でインストール、コンパイル、単体テスト、VSIX パッケージ生成を実行します。現在のテストは VS Code を起動せず、GUI は対象外です。拡張機能ホストの統合テストには VS Code のテスト環境と Linux のディスプレイサーバーが必要です。依存関係の更新と CI 結果を確認してからマージしてください。自動マージは行いません。
+PR では Windows と Linux で単体テスト、VSIX パッケージ生成、専用プロファイルを使った拡張機能ホストのスモークテストを実行します。スモークテストは最低対応バージョンの VS Code 1.90.0 と最新安定版で実行します。ローカルでは Node.js 24 で `npm ci`、`npm run compile`、`npm run test:integration` を実行してください。GUI のない Linux では `xvfb-run -a npm run test:integration` を使います。バージョンを指定するには `VSCODE_VERSION` を設定してください。依存関係の更新と CI 結果を確認してからマージしてください。自動マージは行いません。
 
 ## 公開
 
-GitHub で通常のリリースを公開すると Windows と Linux の CI が実行され、両方が成功した場合に限り、Linux で作成した VSIX が VS Code Marketplace に公開されます。リリースタグは `package.json` のバージョンと一致させてください。先頭に `v` を付けることもできます（例: `v0.0.1`）。バージョン不一致やチェック失敗時は公開されません。GitHub のプレリリースも公開されません。
+**Publish VSIX** を手動実行すると、CI の完了後に `extension-vsix` Actions アーティファクトを取得できます。Marketplace には公開しません。GitHub で通常のリリースを公開すると、同じ CI の成功後に `extension.vsix` をリリースに添付し、同じパッケージを VS Code Marketplace に公開します。リリースタグは `package.json` のバージョンと一致させてください。先頭に `v` を付けることもできます（例: `v0.0.1`）。バージョン不一致やチェック失敗時は公開されません。GitHub のプレリリースも公開されません。
 
-このリポジトリから利用できる Organization Actions シークレット `VSCE_PAT` に、Marketplace パブリッシャー `akiega` として公開できるトークンを設定してください。値をリポジトリにコミットしないでください。Azure DevOps のグローバル PAT は 2027 年 1 月 27 日に廃止予定のため、それまでに [Trusted Publishing](https://code.visualstudio.com/api/working-with-extensions/publishing-extension#secure-automated-publishing-to-visual-studio-marketplace) への移行が必要です。
+初回リリース前に Marketplace で [Trusted Publishing](https://code.visualstudio.com/api/working-with-extensions/publishing-extension#secure-automated-publishing-to-visual-studio-marketplace) ポリシーを作成してください。
+
+| ポリシー項目 | 値 |
+|---|---|
+| パブリッシャー | `akiega` |
+| GitHub オーナー | `ega-org` |
+| リポジトリ | `vscode-extension-ascii-sketch` |
+| ワークフローのファイル名 | `publish.yml` |
+| 環境 | 空欄 |
+
+GitHub Actions の OIDC で認証するため、PAT シークレットは不要です。
 
 ## リリースノート
 

@@ -27,20 +27,30 @@ This extension automatically contributes the following default settings when edi
 
 ## Known Issues
 
-* **Overtype Mode Limitations**: While the extension supports standard overtype mode (`Insert` key), it currently cannot *force* the editor into overtype mode upon file opening due to VS Code API limitations. It is recommended to press `Insert` to switch to overtype mode when drawing. The cursor will change to a block (`█`) when active.
+* **Overtype Mode Limitations**: VS Code 1.96 and newer support overtype mode. If needed, press `Insert` to switch modes; the cursor is a block (`█`) when overtype is active. Older supported versions still provide the ASCII editing commands without overtype.
 * IME (Input Method Editor) interactions are handled gracefully by delegating text input entirely to VS Code, but this means real-time box realignment during typing is not supported. Use the `Align Box` command after typing.
 
 ## Dependency maintenance
 
 Dependabot checks npm dependencies and GitHub Actions weekly. Regular npm version updates exclude major releases; security updates may still require a major update and should be reviewed separately. Enable the dependency graph, Dependabot alerts, and Dependabot security updates in the repository's security settings to receive vulnerability alerts and security-fix pull requests. Dependabot configuration alone does not enable these settings.
 
-Pull requests run install, compilation, unit tests, and VSIX packaging on Windows and Linux. The current tests do not launch VS Code or cover its GUI; extension-host integration tests would require a VS Code test harness and a display server on Linux. Review dependency updates and their CI results before merging; nothing merges automatically.
+Pull requests run unit tests, VSIX packaging, and an isolated extension-host smoke test on Windows and Linux. The smoke test runs on VS Code 1.90.0 (the minimum supported version) and current stable. To run it locally, use Node.js 24, then run `npm ci`, `npm run compile`, and `npm run test:integration` (use `xvfb-run -a npm run test:integration` on headless Linux). Set `VSCODE_VERSION` to test a specific build. Review dependency updates and their CI results before merging; nothing merges automatically.
 
 ## Publishing
 
-Publishing a non-prerelease GitHub Release runs the Windows and Linux CI checks and publishes the Linux-built VSIX to the VS Code Marketplace only if both succeed. The release tag must match the `package.json` version, optionally prefixed with `v` (for example, `v0.0.1`). A version mismatch or failed check prevents publishing; GitHub prereleases do not publish.
+Run **Publish VSIX** manually to run CI and download the `extension-vsix` Actions artifact without publishing. Publishing a non-prerelease GitHub Release runs the same CI checks, attaches `extension.vsix` to the release, and sends that same package to the VS Code Marketplace. The release tag must match the `package.json` version, optionally prefixed with `v` (for example, `v0.0.1`). A version mismatch or failed check prevents publishing; GitHub prereleases do not publish.
 
-The workflow requires the organization Actions secret `VSCE_PAT`, made available to this repository, with permission to publish as the Marketplace publisher `akiega`. Configure the secret outside the repository; do not commit its value. Azure DevOps global PATs are scheduled for retirement on January 27, 2027, so this workflow must migrate to [Trusted Publishing](https://code.visualstudio.com/api/working-with-extensions/publishing-extension#secure-automated-publishing-to-visual-studio-marketplace) before then.
+Create a [Trusted Publishing](https://code.visualstudio.com/api/working-with-extensions/publishing-extension#secure-automated-publishing-to-visual-studio-marketplace) policy in the Marketplace before the first release:
+
+| Policy field | Value |
+|---|---|
+| Publisher | `akiega` |
+| GitHub owner | `ega-org` |
+| Repository | `vscode-extension-ascii-sketch` |
+| Workflow filename | `publish.yml` |
+| Environment | Leave blank |
+
+The workflow authenticates with GitHub Actions OIDC; no PAT secret is needed.
 
 ## Release Notes
 

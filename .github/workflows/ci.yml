@@ -4,63 +4,40 @@ on:
   push:
     branches: [main]
   pull_request:
-  workflow_dispatch:
-  release:
-    types: [published]
+  workflow_call:
 
 permissions:
   contents: read
 
 jobs:
   test:
-    name: Test (${{ matrix.os }})
-    if: github.event_name != 'release' || !github.event.release.prerelease
+    name: Test (${{ matrix.os }}, VS Code ${{ matrix.vscode }})
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
+        vscode: ['1.90.0', stable]
+    env:
+      VSCODE_VERSION: ${{ matrix.vscode }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
-      - name: Check release version
-        if: github.event_name == 'release'
-        shell: bash
-        env:
-          RELEASE_TAG: ${{ github.event.release.tag_name }}
-        run: |
-          node -e 'const version = require("./package.json").version; const tag = process.env.RELEASE_TAG; if (tag !== version && tag !== `v${version}`) { console.error(`Release tag ${tag} does not match package version ${version}`); process.exit(1); }'
       - run: npm ci
       - run: npm run compile
       - run: npm test
-      - run: npm run package -- --out extension.vsix
-      - name: Upload release package
-        if: github.event_name == 'release' && matrix.os == 'ubuntu-latest'
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: extension-vsix
-          path: extension.vsix
-          if-no-files-found: error
-
-  publish:
-    name: Publish to VS Code Marketplace
-    if: github.event_name == 'release' && !github.event.release.prerelease
-    needs: test
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
-        with:
-          name: extension-vsix
-      - name: Publish package
-        env:
-          VSCE_PAT: ${{ secrets.VSCE_PAT }}
-        run: npx --no-install vsce publish --packagePath extension.vsix
+      - name: Run extension-host test on Linux
+        if: runner.os == 'Linux'
+        run: xvfb-run -a npm run test:integration
+      - name: Run extension-host test on Windows
+        if: runner.os == 'Windows'
+        run: npm run test:integration
+      - name: Verify VSIX packaging
+        if: matrix.vscode == 'stable' && (github.event_name == 'push' || github.event_name == 'pull_request')
+        run: npm run package -- --no-dependencies --out extension.vsix
